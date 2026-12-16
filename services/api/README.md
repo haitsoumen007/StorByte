@@ -85,16 +85,25 @@ used for authorization.
 Until `/auth/*` is implemented, the only authenticator is a development
 placeholder that maps one static token to one user. It is off by default: if
 either variable is unset, every device request returns 401. Do not use it in
-production. To try it locally, from the repository root:
+production.
+
+To try it locally, start the server first, since it runs the migrations that
+create the `users` table. From the repository root:
 
 ```sh
-docker compose exec postgres psql -U storbyte -c \
-  "INSERT INTO users (id, email) VALUES ('11111111-1111-1111-1111-111111111111', 'dev@example.com');"
+docker compose up -d postgres
 
 cd services/api
 STORBYTE_DEV_AUTH_TOKEN=dev-token \
 STORBYTE_DEV_AUTH_USER_ID=11111111-1111-1111-1111-111111111111 \
 go run ./cmd/server
+```
+
+Then, in a second terminal at the repository root, create the matching user:
+
+```sh
+docker compose exec postgres psql -U storbyte -c \
+  "INSERT INTO users (id, email) VALUES ('11111111-1111-1111-1111-111111111111', 'dev@example.com');"
 ```
 
 ### `POST /devices`
